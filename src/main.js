@@ -14,8 +14,11 @@ import {
 import { enclosureSTL, sampleSTL } from './stl.js'
 
 const $ = (selector) => document.querySelector(selector)
+const WELCOME_KEY = 'just-in-case.welcome-seen'
+const projectTitle = $('#project-title')
 const nameInput = $('#project-name')
 const fileInput = $('#project-file')
+const fileOptions = $('#file-options')
 const saveButton = $('#save-project')
 const exportButton = $('#export-button')
 const exportOptions = $('#export-options')
@@ -49,12 +52,14 @@ let modelObjectPaths = new Map()
 let modelTimer
 let toastTimer
 let restoreError = ''
+let showWelcome = true
 let loadError = false
 let viewMode = 'exploded'
 
 function restoreProject() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
+    showWelcome = saved === null && localStorage.getItem(WELCOME_KEY) !== '1'
     if (saved) return parseProject(saved)
   } catch (error) {
     restoreError = error.message || 'The saved project could not be loaded.'
@@ -63,6 +68,11 @@ function restoreProject() {
 }
 
 let project = restoreProject()
+
+function syncProjectName() {
+  if (nameInput.value !== project.name) nameInput.value = project.name
+  projectTitle.setAttribute('aria-label', project.name.trim() || 'Project name')
+}
 
 function showNotice(message) {
   notices.hidden = !message
@@ -251,7 +261,7 @@ function replaceProject(nextProject, evaluated, nextModel) {
   project = nextProject
   lastResolvedRoot = undefined
   viewMode = 'exploded'
-  nameInput.value = project.name
+  syncProjectName()
   inspector.reset()
   showNotice('')
   if (nextModel) {
@@ -308,9 +318,13 @@ const inspector = createInspector(() => project, () => {
 
 addIcons(document)
 inspector.reset()
-nameInput.value = project.name
+syncProjectName()
 setReady(false)
 if (restoreError) showNotice(restoreError + ' The example is open. Autosave resumes when you open or reset a project.')
+if (showWelcome) {
+  $('#welcome-dialog').showModal()
+  try { localStorage.setItem(WELCOME_KEY, '1') } catch {}
+}
 
 try {
   preview = createPreview($('#scene'), $('#axes'), $('#grid-spacing'), $('#pan-hint'))
@@ -339,10 +353,14 @@ initGeometry(wasmURL).then((module) => {
 
 nameInput.addEventListener('input', () => {
   project.name = nameInput.value
+  syncProjectName()
   scheduleUpdate()
 })
 
-$('#open-project').addEventListener('click', () => fileInput.click())
+$('#open-project').addEventListener('click', () => {
+  fileOptions.hidePopover()
+  fileInput.click()
+})
 fileInput.addEventListener('change', async () => {
   const [file] = fileInput.files
   fileInput.value = ''
@@ -360,6 +378,7 @@ fileInput.addEventListener('change', async () => {
 })
 
 saveButton.addEventListener('click', () => {
+  fileOptions.hidePopover()
   download(projectJSON(project), projectFilename() + '.json', 'application/json')
   notify('Project JSON downloaded')
 })

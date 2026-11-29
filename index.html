@@ -28,39 +28,7 @@
           <div class="brand-mark" data-icon="brand"></div>
           <span>Just in Case</span>
         </div>
-        <div class="project-controls">
-          <div class="project-title">
-            <span data-icon="pencil"></span>
-            <input id="project-name" aria-label="Project name" maxlength="80" spellcheck="false">
-          </div>
-          <button id="variables-toggle" class="button button-quiet" type="button" popovertarget="variables-panel" aria-haspopup="dialog">
-            <span data-icon="formula"></span>Variables
-          </button>
-          <div id="variables-panel" class="variables-panel" popover role="dialog" aria-labelledby="variables-title">
-            <div class="variables-header">
-              <h2 id="variables-title">Project variables</h2>
-              <button class="icon-button" type="button" popovertarget="variables-panel" popovertargetaction="hide" aria-label="Close variables" data-icon="close" autofocus></button>
-            </div>
-            <p class="field-hint">Define names for formulas like <code>boardWidth + 4</code>. Variables can reference each other.</p>
-            <div id="variable-list"></div>
-            <button type="button" id="add-variable" class="button add-item"><span data-icon="plus"></span>Add variable</button>
-          </div>
-        </div>
-        <div class="project-actions">
-          <button id="open-project" class="button button-quiet" type="button"><span data-icon="folder"></span>Open JSON</button>
-          <button id="save-project" class="button" type="button" disabled><span data-icon="file"></span>Save JSON</button>
-          <div class="export-control">
-            <button id="export-button" class="button button-primary" type="button" popovertarget="export-options" disabled>
-              <span data-icon="download"></span>Export STL<span class="chevron" data-icon="chevron"></span>
-            </button>
-            <div id="export-options" class="export-options" popover>
-              <button type="button" data-export="base"><strong>Base</strong><small>Open side facing up</small></button>
-              <button type="button" data-export="upper"><strong>Lid</strong><small>Outside face on the print bed</small></button>
-              <button type="button" data-export="both"><strong>Base and lid</strong><small>One STL with parts side by side</small></button>
-              <button type="button" data-mounting-sample="base" hidden><strong>Base mounting sample</strong><small>Attached objects on a trimmed floor</small></button>
-              <button type="button" data-mounting-sample="upper" hidden><strong>Lid mounting sample</strong><small>Attached objects on a trimmed ceiling</small></button>
-            </div>
-          </div>
+        <div class="app-settings">
           <button id="settings-toggle" class="icon-button" type="button" popovertarget="settings-panel" aria-haspopup="dialog" aria-label="Settings" title="Settings">
             <span data-icon="gear"></span>
           </button>
@@ -77,17 +45,52 @@
             </div>
           </div>
         </div>
-        <input id="project-file" type="file" accept=".json,application/json" hidden>
       </div>
     </header>
 
     <main class="shell workspace">
-      <div class="page-intro">
-        <div>
-          <h1>Enclosure designer</h1>
-          <p>Build a case around your components and export it for printing.</p>
-        </div>
+      <div class="project-bar">
+        <h1 class="project-title" id="project-title">
+          <label>
+            <input id="project-name" aria-label="Project name" placeholder="Project name" maxlength="80" spellcheck="false">
+            <span data-icon="pencil" aria-hidden="true"></span>
+          </label>
+        </h1>
         <div class="save-status" id="save-status" role="status"><span data-icon="drive"></span><span id="save-status-text">Starting editor…</span></div>
+        <div class="project-actions">
+          <button id="variables-toggle" class="button button-quiet" type="button" popovertarget="variables-panel" aria-haspopup="dialog">
+            <span data-icon="formula"></span>Variables
+          </button>
+          <div id="variables-panel" class="variables-panel" popover role="dialog" aria-labelledby="variables-title">
+            <div class="variables-header">
+              <h2 id="variables-title">Project variables</h2>
+              <button class="icon-button" type="button" popovertarget="variables-panel" popovertargetaction="hide" aria-label="Close variables" data-icon="close" autofocus></button>
+            </div>
+            <p class="field-hint">Define names for formulas like <code>boardWidth + 4</code>. Variables can reference each other.</p>
+            <div id="variable-list"></div>
+            <button type="button" id="add-variable" class="button add-item"><span data-icon="plus"></span>Add variable</button>
+          </div>
+          <button id="file-toggle" class="button" type="button" popovertarget="file-options" aria-haspopup="dialog">
+            File<span class="chevron" data-icon="chevron"></span>
+          </button>
+          <div id="file-options" class="tree-popover" popover role="dialog" aria-label="Project files">
+            <button id="open-project" type="button" autofocus><span data-icon="folder"></span>Open JSON</button>
+            <button id="save-project" type="button" disabled><span data-icon="file"></span>Save JSON</button>
+          </div>
+          <div class="export-control">
+            <button id="export-button" class="button button-primary" type="button" popovertarget="export-options" disabled>
+              <span data-icon="download"></span>Export STL<span class="chevron" data-icon="chevron"></span>
+            </button>
+            <div id="export-options" class="export-options" popover>
+              <button type="button" data-export="base"><strong>Base</strong><small>Open side facing up</small></button>
+              <button type="button" data-export="upper"><strong>Lid</strong><small>Outside face on the print bed</small></button>
+              <button type="button" data-export="both"><strong>Base and lid</strong><small>One STL with parts side by side</small></button>
+              <button type="button" data-mounting-sample="base" hidden><strong>Base mounting sample</strong><small>Attached objects on a trimmed floor</small></button>
+              <button type="button" data-mounting-sample="upper" hidden><strong>Lid mounting sample</strong><small>Attached objects on a trimmed ceiling</small></button>
+            </div>
+          </div>
+        </div>
+        <input id="project-file" type="file" accept=".json,application/json" hidden>
       </div>
 
       <div class="workbench">
@@ -164,12 +167,23 @@
       </div>
     </main>
 
+    <dialog id="welcome-dialog" class="welcome-dialog" aria-labelledby="welcome-brand-name welcome-title" aria-describedby="welcome-intro">
+      <form method="dialog">
+        <div class="brand welcome-brand">
+          <div class="brand-mark" data-icon="brand" aria-hidden="true"></div>
+          <span id="welcome-brand-name">Just in Case</span>
+        </div>
+        <h2 id="welcome-title">Enclosure designer</h2>
+        <p id="welcome-intro">Build a case around your components and export it for printing.</p>
+        <button class="button button-primary" type="submit" autofocus>Start designing</button>
+      </form>
+    </dialog>
     <dialog id="change-dialog" aria-labelledby="change-title" aria-describedby="change-warning">
       <form method="dialog">
         <h2 id="change-title">Change enclosure</h2>
         <p id="change-warning" class="dialog-warning">
           <strong>This will reset your current project.</strong>
-          The project name and dimensions will return to their defaults, and all variables, features, and child objects will be cleared. To keep a copy, cancel and use Save JSON first.
+          The project name and dimensions will return to their defaults, and all variables, features, and child objects will be cleared. To keep a copy, cancel and choose Save JSON from the File menu.
         </p>
         <label class="field enclosure-type-field">
           <span>Enclosure type</span>
